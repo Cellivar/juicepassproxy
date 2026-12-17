@@ -78,7 +78,7 @@ if [[ -v LOG_LOC ]]; then
   JPP_STRING+=" --log_loc ${LOG_LOC}"
 else
   JPP_STRING+=" --log_loc /log"
-fi   
+fi
 logger INFO "DEBUG: ${DEBUG}"
 if $DEBUG; then
   JPP_STRING+=" --debug"
