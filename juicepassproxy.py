@@ -28,7 +28,6 @@ from const import (
     LOG_DATE_FORMAT,
     LOG_FORMAT,
     LOGFILE,
-    MAX_JPP_LOOP,
     VERSION,
 )
 from ha_mqtt_discoverable import Settings
@@ -77,6 +76,7 @@ async def get_local_ip():
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
 
+    transport = None
     try:
         transport, _ = await loop.create_datagram_endpoint(
             asyncio.DatagramProtocol,
@@ -88,7 +88,8 @@ async def get_local_ip():
         _LOGGER.warning(f"Unable to get Local IP. ({e.__class__.__qualname__}: {e})")
         local_ip = None
     finally:
-        transport.close()
+        if transport is not None:
+            transport.close()
     return local_ip
 
 
@@ -138,13 +139,7 @@ async def get_enelx_server_port(juicebox_host, telnet_port, telnet_timeout=None)
                     connection["dest"].split(":")[0]
                 ):
                     return connection["dest"]
-    except TimeoutError as e:
-        _LOGGER.warning(
-            "Error in getting EnelX Server and Port via Telnet. "
-            f"({e.__class__.__qualname__}: {e})"
-        )
-        return None
-    except ConnectionResetError as e:
+    except OSError as e:
         _LOGGER.warning(
             "Error in getting EnelX Server and Port via Telnet. "
             f"({e.__class__.__qualname__}: {e})"
@@ -163,13 +158,7 @@ async def get_juicebox_id(juicebox_host, telnet_port, telnet_timeout=None):
         ) as tn:
             juicebox_id = (await tn.get_variable("email.name_address")).decode("utf-8")
             return juicebox_id
-    except TimeoutError as e:
-        _LOGGER.warning(
-            "Error in getting JuiceBox ID via Telnet. "
-            f"({e.__class__.__qualname__}: {e})"
-        )
-        return None
-    except ConnectionResetError as e:
+    except OSError as e:
         _LOGGER.warning(
             "Error in getting JuiceBox ID via Telnet. "
             f"({e.__class__.__qualname__}: {e})"
@@ -532,7 +521,7 @@ async def main():
     )
 
     jpp_loop_count = 1
-    while jpp_loop_count <= MAX_JPP_LOOP:
+    while True:
         if jpp_loop_count != 1:
             _LOGGER.error(f"Restarting JuicePass Proxy Loop ({jpp_loop_count})")
         jpp_loop_count += 1
@@ -602,9 +591,6 @@ async def main():
             for task in jpp_task_list:
                 task.cancel()
         await asyncio.sleep(5)
-
-    _LOGGER.error("JuicePass Proxy Exiting")
-    sys.exit(1)
 
 
 if __name__ == "__main__":

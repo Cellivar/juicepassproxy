@@ -23,9 +23,6 @@ DEFAULT_DEVICE_NAME = "JuiceBox"
 DEFAULT_TELNET_PORT = "2000"
 DEFAULT_TELNET_TIMEOUT = "30"
 
-# How many times to fully restart JPP before exiting
-MAX_JPP_LOOP = 10
-
 # Will stop JuiceboxMITM or JuiceboxUDPC Updater if there are more than MAX_ERROR_COUNT handled exceptions within ERROR_LOOKBACK_MIN minutes.
 MAX_ERROR_COUNT = 10
 ERROR_LOOKBACK_MIN = 60
